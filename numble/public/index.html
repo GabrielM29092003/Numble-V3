@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numble 1v1</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --text: #1a1a1a;
+      --text-muted: #666;
+      --text-hint: #999;
+      --green: #1D9E75;
+      --green-bg: #E1F5EE;
+      --amber: #B47A10;
+      --amber-bg: #FEF3DC;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1a;
+        --surface: #242424;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.2);
+        --text: #f0f0f0;
+        --text-muted: #aaa;
+        --text-hint: #666;
+        --green-bg: #0a3d2a;
+        --amber-bg: #3d2a00;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    #app { width: 100%; max-width: 420px; }
+
+    .logo { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
+    .logo span { color: var(--green); }
+    .tagline { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn:active { opacity: 0.7; }
+    .btn-solid {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      margin-bottom: 10px;
+    }
+    .btn-solid:hover { opacity: 0.85; background: var(--text); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .input-label { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+
+    input[type=text], input[type=tel] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 15px;
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      margin-bottom: 10px;
+    }
+    input[type=text]:focus, input[type=tel]:focus { border-color: var(--text); }
+
+    .digits-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .digit-box {
+      flex: 1;
+      height: 60px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 600;
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    .digit-box::-webkit-outer-spin-button,
+    .digit-box::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .digit-box:focus { border-color: var(--text); border-width: 2px; }
+
+    .error { color: #c0392b; font-size: 13px; margin-top: 6px; min-height: 18px; }
+
+    /* SALA CREADA */
+    .room-code-display {
+      text-align: center;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      border: 1px dashed var(--border-md);
+      margin-bottom: 14px;
+    }
+    .room-code-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .room-code { font-size: 40px; font-weight: 700; letter-spacing: 10px; color: var(--text); }
+
+    .steps { list-style: none; }
+    .steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .steps li:last-child { border-bottom: none; }
+    .step-n {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .steps li strong { color: var(--text); }
+
+    .waiting-dot { display: inline-block; animation: blink 1.2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* JUEGO */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .turn-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+    .pill-you { background: var(--green-bg); color: var(--green); }
+    .pill-them { background: var(--amber-bg); color: var(--amber); }
+
+    .guesses-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; }
+
+    .guess-row { display: flex; align-items: center; gap: 8px; }
+    .guess-num { font-size: 11px; color: var(--text-hint); min-width: 16px; }
+    .guess-digits { display: flex; gap: 5px; }
+    .guess-digit {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .dots { display: flex; gap: 4px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-exact { background: var(--green); }
+    .dot-close { background: #f0a500; }
+    .dot-miss { background: var(--border-md); }
+    .guess-label { font-size: 11px; color: var(--text-muted); }
+
+    .guess-input-row { display: flex; gap: 8px; align-items: center; }
+    .guess-input-row .digit-box { height: 50px; font-size: 22px; }
+
+    .submit-btn {
+      height: 50px;
+      width: 50px;
+      min-width: 50px;
+      font-size: 20px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+    .submit-btn:hover { opacity: 0.8; }
+
+    .my-secret-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .my-secret-note strong { color: var(--text); font-size: 14px; letter-spacing: 3px; }
+
+    .empty-guesses { font-size: 13px; color: var(--text-hint); }
+
+    /* WIN */
+    .win-card { text-align: center; padding: 32px 20px; }
+    .win-icon { font-size: 56px; margin-bottom: 12px; }
+    .win-title { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .win-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .secret-reveal {
+      display: inline-flex;
+      gap: 8px;
+      background: var(--bg);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      margin-bottom: 20px;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.3s;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WS_URL = location.protocol === 'https:'
+  ? `wss://${location.host}`
+  : `ws://${location.host}`;
+
+let ws = null;
+let myRole = null;
+let mySecret = null;
+let roomId = null;
+let gameState = null;
+
+function showToast(msg, duration = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function connect(onOpen) {
+  if (ws && ws.readyState <= 1) { onOpen && onOpen(); return; }
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => onOpen && onOpen();
+  ws.onmessage = (e) => handleMessage(JSON.parse(e.data));
+  ws.onclose = () => {
+    if (gameState && !gameState.winner) showToast('Conexión perdida. Recarga la página.', 5000);
+  };
+}
+
+function handleMessage(msg) {
+  if (msg.type === 'created') {
+    roomId = msg.roomId;
+    myRole = 'p1';
+    renderWaiting();
+  }
+  else if (msg.type === 'joined') {
+    roomId = msg.roomId;
+    myRole = 'p2';
+  }
+  else if (msg.type === 'state') {
+    gameState = msg.state;
+    renderGame();
+  }
+  else if (msg.type === 'error') {
+    showError(msg.message);
+  }
+  else if (msg.type === 'opponent_left') {
+    showToast('Tu rival se desconectó.', 4000);
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('err');
+  if (el) el.textContent = msg;
+}
+
+// ---- PANTALLAS ----
+
+function renderMenu() {
+  document.getElementById('app').innerHTML = `
+    <div class="logo">Num<span>ble</span></div>
+    <p class="tagline">Adivina el número secreto de 4 dígitos de tu rival.</p>
+
+    <div class="card">
+      <div class="card-title">¿Eres el jugador 1?</div>
+      <button class="btn btn-solid" onclick="goCreate()">Crear sala nueva</button>
+      <div class="divider"></div>
+      <div class="card-title">¿Tienes un código de sala?</div>
+      <div class="input-label">Ingresa el código que te mandó tu rival:</div>
+      <input type="text" id="code-input" placeholder="Ej: AB3K7" maxlength="5"
+        style="text-transform:uppercase;font-size:22px;letter-spacing:6px;text-align:center"
+        oninput="this.value=this.value.toUpperCase()"
+        onkeydown="if(event.key==='Enter')goJoin()" />
+      <button class="btn" onclick="goJoin()">Unirse a la sala →</button>
+      <div class="error" id="err"></div>
+    </div>
+  `;
+}
+
+function renderChooseSecret(mode) {
+  document.getElementById('app').innerHTML = `
+    <div class="logo">Num<span>ble</span></div>
+    <p class="tagline">${mode === 'create' ? 'Crea tu sala' : 'Únete a la sala'}</p>
+    <div class="card">
+      <div class="card-title">Elige tu número secreto</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
+        Tu rival tendrá que adivinar estos 4 dígitos. Pueden repetirse.
+      </p>
+      <div class="digits-row">
+        ${[0,1,2,3].map(i => `<input class="digit-box" id="s${i}" type="tel" maxlength="1"
+          oninput="onDigit(this,${i},'s')"
+          onkeydown="onKey(event,${i},'s')" />`).join('')}
+      </div>
+      <div class="error" id="err"></div>
+      <button class="btn btn-solid" onclick="confirmSecret('${mode}')">
+        ${mode === 'create' ? 'Crear sala →' : 'Unirse →'}
+      </button>
+      <button class="btn" onclick="renderMenu()">← Volver</button>
+    </div>
+  `;
+  document.getElementById('s0').focus();
+}
+
+function renderWaiting() {
+  document.getElementById('app').innerHTML = `
+    <div class="logo">Num<span>ble</span></div>
+    <p class="tagline">Esperando a tu rival...</p>
+    <div class="card">
+      <div class="card-title">Sala creada</div>
+      <div class="room-code-display">
+        <div class="room-code-label">Código de sala</div>
+        <div class="room-code">${roomId}</div>
+      </div>
+      <button class="btn btn-solid" onclick="copyCode()">Copiar código</button>
+      <div class="divider"></div>
+      <div class="card-title">Dile a tu rival que:</div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Abra <strong>este mismo link</strong> en su celular o computadora</span></li>
+        <li><span class="step-n">2</span><span>Ingrese el código <strong>${roomId}</strong> en el campo de "¿Tienes un código?"</span></li>
+        <li><span class="step-n">3</span><span>Elija su número secreto y haga clic en <strong>Unirse →</strong></span></li>
+      </ol>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:14px;text-align:center">
+        Esperando <span class="waiting-dot">●</span><span class="waiting-dot" style="animation-delay:0.2s">●</span><span class="waiting-dot" style="animation-delay:0.4s">●</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderGame() {
+  const s = gameState;
+  if (!s) return;
+  const myGuesses = myRole === 'p1' ? s.p1Guesses : s.p2Guesses;
+  const theirGuesses = myRole === 'p1' ? s.p2Guesses : s.p1Guesses;
+  const mySecretVal = myRole === 'p1' ? s.p1Secret : s.p2Secret;
+  const theirSecret = myRole === 'p1' ? s.p2Secret : s.p1Secret;
+  const myTurn = s.currentTurn === myRole;
+  const winner = s.winner;
+
+  if (winner) {
+    const iWon = winner === myRole;
+    document.getElementById('app').innerHTML = `
+      <div class="logo">Num<span>ble</span></div>
+      <div class="card win-card">
+        <div class="win-icon">${iWon ? '🏆' : '😔'}</div>
+        <div class="win-title">${iWon ? '¡Ganaste!' : 'Perdiste'}</div>
+        <div class="win-sub">El número secreto del rival era:</div>
+        <div class="secret-reveal">${theirSecret}</div>
+        <div class="win-sub" style="margin-bottom:4px">Tu número secreto era: <strong>${mySecretVal}</strong></div>
+        <div style="margin-top:16px">
+          <button class="btn btn-solid" onclick="renderMenu()">Nueva partida</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tus intentos (${myGuesses.length})</div>
+        ${renderGuesses(myGuesses)}
+      </div>
+    `;
+    return;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="logo">Num<span>ble</span></div>
+
+    <div class="card">
+      <div class="game-header">
+        <div class="card-title" style="margin:0">Tu ataque</div>
+        <span class="turn-pill ${myTurn ? 'pill-you' : 'pill-them'}">${myTurn ? 'Tu turno' : 'Espera...'}</span>
+      </div>
+      <div class="guesses-list" id="my-guesses">${renderGuesses(myGuesses)}</div>
+      ${myTurn ? `
+        <div class="guess-input-row">
+          ${[0,1,2,3].map(i=>`<input class="digit-box" id="g${i}" type="tel" maxlength="1"
+            oninput="onDigit(this,${i},'g')"
+            onkeydown="onKey(event,${i},'g')" />`).join('')}
+          <button class="submit-btn" onclick="submitGuess()">→</button>
+        </div>
+        <div class="error" id="err"></div>
+      ` : `
+        <div style="font-size:13px;color:var(--text-muted);padding-top:6px">
+          Esperando al rival <span class="waiting-dot">●</span>
+        </div>
+      `}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tu defensa</div>
+      <div class="my-secret-note">Tu número secreto: <strong>${mySecretVal}</strong></div>
+      <div class="guesses-list">${renderGuesses(theirGuesses)}</div>
+    </div>
+  `;
+
+  const list = document.getElementById('my-guesses');
+  if (list) list.scrollTop = list.scrollHeight;
+  if (myTurn) document.getElementById('g0')?.focus();
+}
+
+function renderGuesses(guesses) {
+  if (!guesses || !guesses.length)
+    return `<div class="empty-guesses">Sin intentos aún.</div>`;
+
+  return guesses.map((g, i) => {
+    const { exact, close, digits } = g.hints;
+    const digitArr = g.guess.split('');
+    const colorMap = { exact: '#1D9E75', close: '#d4920a', miss: '' };
+    const textMap = { exact: '#fff', close: '#fff', miss: '' };
+    const borderMap = { exact: '#1D9E75', close: '#d4920a', miss: '' };
+
+    const coloredDigits = digitArr.map((d, di) => {
+      const hint = digits ? digits[di] : 'miss';
+      const bg = colorMap[hint];
+      const color = textMap[hint];
+      const border = borderMap[hint];
+      const style = bg
+        ? `background:${bg};color:${color};border-color:${border};`
+        : '';
+      return `<div class="guess-digit" style="${style}">${d}</div>`;
+    }).join('');
+
+    let label = '';
+    if (exact === 4) label = '¡Exacto! 🎉';
+    else if (exact || close) label = `${exact} verde${exact!==1?'s':''}, ${close} amarillo${close!==1?'s':''}`;
+    else label = 'ninguno';
+
+    return `
+      <div class="guess-row">
+        <span class="guess-num">${i+1}.</span>
+        <div class="guess-digits">${coloredDigits}</div>
+        <span class="guess-label">${label}</span>
+      </div>`;
+  }).join('');
+}
+
+// ---- ACCIONES ----
+
+function goCreate() {
+  renderChooseSecret('create');
+}
+
+function goJoin() {
+  const code = (document.getElementById('code-input')?.value || '').trim().toUpperCase();
+  if (code.length < 3) { showError('Ingresa el código de la sala.'); return; }
+  roomId = code;
+  renderChooseSecret('join');
+}
+
+function confirmSecret(mode) {
+  const digits = [0,1,2,3].map(i => document.getElementById(`s${i}`)?.value || '');
+  if (digits.some(d => d === '' || !/\d/.test(d))) {
+    document.getElementById('err').textContent = 'Ingresa los 4 dígitos (0–9).';
+    return;
+  }
+  mySecret = digits.join('');
+  connect(() => {
+    if (mode === 'create') {
+      ws.send(JSON.stringify({ type: 'create', secret: mySecret }));
+    } else {
+      ws.send(JSON.stringify({ type: 'join', roomId, secret: mySecret }));
+    }
+  });
+}
+
+function submitGuess() {
+  const digits = [0,1,2,3].map(i => document.getElementById(`g${i}`)?.value || '');
+  if (digits.some(d => d === '' || !/\d/.test(d))) {
+    document.getElementById('err').textContent = 'Ingresa los 4 dígitos.';
+    return;
+  }
+  ws.send(JSON.stringify({ type: 'guess', guess: digits.join('') }));
+  [0,1,2,3].forEach(i => { const el = document.getElementById(`g${i}`); if(el) el.value=''; });
+  document.getElementById('g0')?.focus();
+}
+
+function onDigit(el, idx, prefix) {
+  el.value = el.value.replace(/[^0-9]/g, '').slice(-1);
+  if (el.value && idx < 3) document.getElementById(`${prefix}${idx+1}`)?.focus();
+}
+
+function onKey(e, idx, prefix) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0)
+    document.getElementById(`${prefix}${idx-1}`)?.focus();
+  if (e.key === 'Enter' && idx === 3) {
+    if (prefix === 's') confirmSecret(myRole === 'p1' ? 'create' : 'join');
+    else submitGuess();
+  }
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(`${location.href}`).then(() => {
+    showToast('¡Link copiado! Mándalo a tu rival.');
+  }).catch(() => {
+    navigator.clipboard.writeText(roomId);
+    showToast(`Código copiado: ${roomId}`);
+  });
+}
+
+function showError(msg) {
+  const el = document.getElementById('err');
+  if (el) el.textContent = msg;
+}
+
+renderMenu();
+</script>
+</body>
+</html>
